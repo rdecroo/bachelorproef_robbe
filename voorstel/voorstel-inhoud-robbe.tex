@@ -1,0 +1,107 @@
+\newmdenv[%
+  linewidth=0.7pt,
+  linecolor=hogent-blue,
+  backgroundcolor=hogent-blue!18,
+  innertopmargin=5pt,
+  innerbottommargin=5pt,
+  innerleftmargin=7pt,
+  innerrightmargin=7pt,
+  skipabove=6pt,
+  skipbelow=6pt,
+]{markering}
+
+%---------- Inleiding ---------------------------------------------------------
+
+% TODO: Is dit voorstel gebaseerd op een paper van Research Methods die je
+% vorig jaar hebt ingediend? Heb je daarbij eventueel samengewerkt met een
+% andere student?
+% Zo ja, haal dan de tekst hieronder uit commentaar en pas aan.
+
+%\paragraph{Opmerking}
+
+% Dit voorstel is gebaseerd op het onderzoeksvoorstel dat werd geschreven in het
+% kader van het vak Research Methods dat ik (vorig/dit) academiejaar heb
+% uitgewerkt (met medesturent VOORNAAM NAAM als mede-auteur).
+% 
+
+\section{Inleiding}
+
+\subsection{Thema en doelgroep}
+E-mail is nog steeds het belangrijkste kanaal voor het doorsturen van rekeningen, maar blijft hierdoor ook een belangrijk knelpunt voor gerichte phishing en afzenderspoofing.
+De doelgroep zijn belgische organisaties (zoals een Belgische financiële instelling of middelgrote onderneming) die dagelijks zulke berichten versturen die voor phishers een interessant doelwit vormen, alsook de particulieren die dit soort berichten binnenkrijgen.
+
+\subsection{Probleemstelling}
+\begin{markering}
+De huidige werking van SMTP staat nog steeds toe dat afzenders zich kunnen voordoen als wie ze willen, waardoor ze zichzelf ook kunnen voordoen als organisatie en ongeldige rekeningen en facturen sturen, veel mensen worden hier jaarlijks door misleid en sinds de opkomst van AI is het voor phishers nog makkelijker om dit soort aanvallen uit te voeren.
+Dit komt technisch omdat de headers in het Simple Mail Transfer Protocol (SMTP) vaak optioneel zijn en de afzender niet geverifieerd wordt door het protocol zelf.
+Aanvullende headers binnen SMTP bieden bescherming, maar zijn optioneel en bewijzen enkel het beheer van een domeinnaam, niet of het bericht afkomstig is van de organisatie.
+\end{markering}
+
+Hieruit heb ik de volgende onderzoeksvraag opgesteld:
+\begin{markering}
+\begin{quote}
+\emph{In hoeverre kan een experimenteel challenge-response berichtprotocol met cryptografische domein- en KBO-identiteitsbinding afzenderspoofing op protocolniveau voorkomen binnen een gecontroleerde Proof-of-Concept, met behoud van achterwaartse compatibiliteit voor niet-geverifieerd verkeer?}
+\end{quote}
+\end{markering}
+
+Om deze onderzoeksvraag te beantwoorden heb ik het onderzoek opgesplitst in deelvragen.
+
+\subsubsection{Deelvraag probleemdomein 1}
+\begin{markering}
+Welke structurele ontwerpkeuzes in het klassieke SMTP- en internetberichtformaat maken afzenderspoofing mogelijk?
+\end{markering}
+\paragraph{Bijhorende doelstelling}
+Ontdekken welke structurele zwakheden afzenderspoofing mogelijk maken in SMTP.
+
+\subsection{Deelvraag probleemdomein 2}
+\begin{markering}
+Waarom volstaat het bewijzen van controle over een domeinnaam niet om te bewijzen dat het bericht afkomstig is van de organisatie achter het domein?
+\end{markering}
+\paragraph{Bijhorende doelstelling}
+Ontdekken waarom het niet genoeg is om aan te tonen dat een bericht afkomstig is van een bepaald domein, maar er extra validatie nodig is.
+
+\subsubsection{Deelvraag oplossingsdomein 1}
+\begin{markering}
+Hoe kunnen een domeinnaam en de Kruispuntbank van Ondernemingen betrouwbaar aan elkaar worden gekoppeld?
+\end{markering}
+\paragraph{Bijhorende doelstelling}
+Een gesimuleerde verificatieketen opbouwen.
+
+\subsubsection{Deelvraag oplossingsdomein 2}
+\begin{markering}
+Welke spoofing- en manipulatiemethoden worden door de Proof-of-Concept geblokkeerd en welke beperkingen blijven over?
+\end{markering}
+\paragraph{Bijhorende doelstelling}
+Verschillende spoofing- en manipulatiemethoden evalueren en de impact van de Proof-of-Concept vergelijken met de huidige standaarden.
+
+\subsection{Onderzoeksdoelstelling}
+Deze bachelorproef heeft als doelstelling het ontwerpen, bouwen en evalueren van een Proof-of-Concept van een challenge-response berichtensysteem dat afzenderspoofing op protocolniveau voorkomt.
+
+%---------- Stand van zaken ---------------------------------------------------
+
+\section{Literatuurstudie}
+
+\subsection{SMTP en de structurele beperkingen van berichtheaders}
+In het huidige e-mailverkeer wordt het transport van e-mails geregeld via het Simple Mail Transfer Protocol (SMTP).
+Omdat de From-header in het bericht vrij kan worden ingevuld, kan een afzender een willekeurig adres opgeven zonder dat SMTP dit tegenhoudt of bestempelt als potentieel riskant \cite{rfc5322}.
+
+Om deze kwetsbaarheid te beperken werden aanvullende standaarden ontwikkeld.
+Sender Policy Framework (SPF) laat domeineigenaars in DNS vastleggen welke hosts gemachtigd zijn om namens een domein berichten te verzenden \cite{rfc7208}.
+Een beperking van SPF is echter dat het enkel het envelopadres controleert en geen bescherming biedt wanneer een bericht wordt doorgestuurd via een tussenliggende server \cite{rfc7208}.
+DomainKeys Identified Mail (DKIM) vult dit aan door een digitale handtekening toe te voegen over geselecteerde headers en de berichtinhoud \cite{rfc6376}, maar vereist op zichzelf niet dat het ondertekenende domein overeenkomt met het From-adres \cite{rfc6376}.
+Domain-based Message Authentication, Reporting, and Conformance (DMARC) probeert deze losse onderdelen te verbinden via identifier alignment en laat domeineigenaars een ontvangstbeleid instellen \cite{rfc7489}.
+
+%---------- Methodologie ------------------------------------------------------
+\section{Methodologie}%
+\label{sec:methodologie}
+
+Ik ga beginnen met een uitgebreide literatuurstudie over de huidige werking van SMTP en de exacte beperkingen die hiervan afkomstig zijn.
+Daarna ga ik onderzoeken hoe we een verbinding kunnen maken tussen een domeinnaam en de Kruispuntbank van Ondernemingen, en hoe handshake mechanismes werken op een kleine schaal.
+Wanneer ik voldoende informatie heb verzameld, begin ik met het bouwen van een kleinschalig Proof-of-Concept binnen een gecontroleerde testomgeving.
+
+%---------- Verwachte resultaten ----------------------------------------------
+\section{Verwacht resultaat, conclusie}%
+\label{sec:verwachte_resultaten}
+
+Ik verwacht dat de Proof-of-Concept in staat is om onderscheid te maken tussen geverifieerde en ongeverifieerde berichten en dat deze kunnen worden weergegeven aan gebruiekrs van het systeem, waardoor het voor hen duidelijk wordt wanneer het gaat om een echt bericht of wanneer er sprake is van phishing.
+
